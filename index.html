@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Piazze della Sicilia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #cc1230;
+      --red-dark: #a00e26;
+      --red-light: #e8274a;
+      --cream: #fdf8f3;
+      --ink: #1a1008;
+      --muted: #5a4a3a;
+      --border: #e0c8b0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--cream);
+      color: var(--ink);
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--red);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(180,0,30,.35);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #fff;
+      letter-spacing: .02em;
+    }
+    .nav-links a {
+      color: #fff;
+      text-decoration: underline;
+      font-size: .82rem;
+      margin-left: 14px;
+      font-weight: 300;
+      letter-spacing: .03em;
+    }
+    .nav-links a:hover { color: #ffd0d8; }
+
+    /* ── HERO BANNER ── */
+    .hero {
+      position: relative;
+      height: 170px;
+      overflow: hidden;
+    }
+    .hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(.72) saturate(1.1);
+    }
+    .hero-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-label span {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 18px rgba(0,0,0,.6);
+      letter-spacing: .06em;
+    }
+
+    /* ── SECTION TITLE ── */
+    .section-wrap {
+      padding: 28px 20px 0;
+    }
+    .divider { border: none; border-top: 2px solid var(--red); margin: 0 0 20px; }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 20px;
+      color: var(--ink);
+    }
+
+    /* ── FEATURED CARDS GRID ── */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .featured-grid.single { grid-template-columns: 1fr; max-width: 220px; margin: 0 auto 28px; }
+
+    .card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 110px;
+      cursor: default;
+      box-shadow: 0 3px 10px rgba(0,0,0,.18);
+    }
+    .card.interactive {
+      cursor: pointer;
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .card.interactive:hover {
+      transform: scale(1.04) translateY(-3px);
+      box-shadow: 0 10px 28px rgba(180,0,30,.35);
+    }
+    .card.interactive:hover .card-overlay { background: rgba(180,0,30,.55); }
+    .card.interactive::after {
+      content: 'Scopri →';
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: .65rem;
+      color: rgba(255,255,255,.85);
+      font-family: 'Source Serif 4', serif;
+      font-style: italic;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .card.interactive:hover::after { opacity: 1; }
+
+    .card-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(.6) saturate(1.05);
+    }
+    .card-bg.placeholder {
+background: linear-gradient(135deg, #7a3a2a 0%, #3a1a0a 100%);
+    }
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,.28);
+      transition: background .22s;
+    }
+    .card-name {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0,0,0,.5);
+      letter-spacing: .04em;
+    }
+
+    /* ── OTHER PARKS LIST ── */
+    .other-parks { padding: 0 20px 28px; }
+    .parks-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1.5px solid var(--border);
+      padding: 14px 0;
+    }
+    .parks-row:first-child { border-top: 1.5px solid var(--border); }
+    .park-col {
+      padding: 0 10px;
+    }
+    .park-col:first-child { border-right: 1.5px solid var(--red); }
+    .park-city {
+      font-family: 'Playfair Display', serif;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--red);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .park-square {
+      font-size: .8rem;
+      color: var(--red);
+      text-decoration: underline;
+      margin-top: 2px;
+      cursor: pointer;
+      display: block;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--red);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      color: #fff;
+      font-size: 1rem;
+    }
+    .footer-links a {
+      color: #fff;
+      text-decoration: underline;
+      font-size: .8rem;
+      margin-left: 12px;
+    }
+
+    /* ═══════════════════════════════════════
+       CATANIA DETAIL PAGE
+    ════════════════════════════════════════ */
+    #page-catania {
+      display: none;
+    }
+
+    .detail-hero {
+      position: relative;
+      height: 170px;
+      overflow: hidden;
+    }
+    .detail-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(.65) saturate(1.1);
+    }
+    .detail-hero-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .detail-hero-label span {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 18px rgba(0,0,0,.6);
+      letter-spacing: .08em;
+    }
+
+    .contenuti-section { padding: 28px 20px 0; }
+    .contenuti-section .divider { margin-bottom: 18px; }
+
+    .contenuti-text {
+      font-size: .88rem;
+      line-height: 1.75;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+    .contenuti-text a {
+      color: var(--red);
+      text-decoration: underline;
+    }
+    .contenuti-text a:hover { color: var(--red-dark); }
+
+    .text-block-divider {
+      border: none;
+      border-top: 1.5px solid var(--border);
+      margin: 20px 0;
+    }
+
+    .more-btn {
+      display: block;
+      margin: 24px auto 32px;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 10px 36px;
+      border-radius: 4px;
+      font-family: 'Source Serif 4', serif;
+      font-size: .9rem;
+      cursor: pointer;
+      letter-spacing: .04em;
+      transition: background .18s;
+    }
+    .more-btn:hover { background: var(--red-dark); }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--red);
+      font-family: 'Source Serif 4', serif;
+      font-size: .85rem;
+      cursor: pointer;
+      padding: 14px 20px 0;
+      text-decoration: underline;
+      font-style: italic;
+    }
+    .back-btn:hover { color: var(--red-dark); }
+/* page transition */
+    #page-main, #page-catania {
+      animation: fadeIn .35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════
+     PAGE 1 — PARCHI LIST
+════════════════════════════ -->
+<div id="page-main">
+
+  <nav>
+    <span class="nav-logo">Piazze della sicilia</span>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#">Parchi</a>
+      <a href="#">Attività</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <!-- Palermo piazza placeholder gradient -->
+    <div style="width:100%;height:100%;background:linear-gradient(160deg,#6b2d1a 0%,#3a1a30 40%,#1a2a4a 100%);position:absolute;inset:0;"></div>
+    <!-- Overlay texture dots -->
+    <div style="position:absolute;inset:0;background:url(1.jpg);"></div>
+    <div class="hero-label"><span>Parchi</span></div>
+  </div>
+
+  <div class="section-wrap">
+    <hr class="divider">
+    <h2 class="section-title">Parchi in evidenza</h2>
+
+    <div class="featured-grid">
+      <!-- Palermo -->
+      <div class="card">
+        <div class="card-bg placeholder" style="background-image: (2.jpg);"></div>
+        <div class="card-overlay"></div>
+        <div class="card-name">Palermo</div>
+      </div>
+      <!-- Catania — INTERACTIVE -->
+      <div class="card interactive" id="btn-catania" onclick="showCatania()" title="Vai a Catania">
+        <div class="card-bg placeholder" style="background:linear-gradient(135deg,#c0621a 0%,#3a2a0a 100%);"></div>
+        <div class="card-overlay"></div>
+        <div class="card-name">Catania</div>
+      </div>
+    </div>
+
+    <div class="featured-grid single">
+      <!-- Ragusa -->
+      <div class="card">
+        <div class="card-bg placeholder" style="background:linear-gradient(135deg,#4a5a6a 0%,#1a2a3a 100%);"></div>
+        <div class="card-overlay"></div>
+        <div class="card-name">Ragusa</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" style="margin:0 20px 0;">
+
+  <div class="other-parks">
+    <h2 class="section-title" style="margin-top:20px;">Altri parchi</h2>
+    <div class="parks-row">
+      <div class="park-col">
+        <div class="park-city">Trapani</div>
+        <span class="park-square">Piazza San Lorenzo</span>
+      </div>
+      <div class="park-col">
+        <div class="park-city">Ragusa</div>
+        <span class="park-square">Piazza Duomo</span>
+      </div>
+    </div>
+    <div class="parks-row">
+      <div class="park-col">
+        <div class="park-city">Agrigento</div>
+        <span class="park-square">Piazza Marconi</span>
+      </div>
+      <div class="park-col">
+        <div class="park-city">Enna</div>
+        <span class="park-square">Piazza Italia</span>
+      </div>
+    </div>
+    <div class="parks-row">
+      <div class="park-col">
+        <div class="park-city">Palermo</div>
+        <span class="park-square">Piazza Pertini</span>
+      </div>
+      <div class="park-col">
+        <div class="park-city">Messina</div>
+        <span class="park-square">Piazza Duomo</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-logo">Footer</span>
+    <div class="footer-links">
+      <a href="#">Info</a>
+      <a href="#">Azienda</a>
+      <a href="#">Contatti</a>
+    </div>
+  </footer>
+
+</div><!-- /page-main -->
+
+
+<!-- ════════════════════════════
+     PAGE 2 — CATANIA DETAIL
+════════════════════════════ -->
+<div id="page-catania">
+
+  <nav>
+    <span class="nav-logo">Piazze della sicilia</span>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#">Parchi</a>
+      <a href="#">Attività</a>
+    </div>
+  </nav>
+
+  <button class="back-btn" onclick="showMain()">← Torna ai Parchi</button>
+ <div class="detail-hero">
+    <div style="width:100%;height:100%;background:linear-gradient(160deg,#c0621a 0%,#3a2a0a 60%,#1a1a2a 100%);position:absolute;inset:0;"></div>
+    <div style="position:absolute;inset:0;background:url(1.jpg);"></div>
+    <div class="detail-hero-label"><span>Catania</span></div>
+  </div>
+
+  <div class="contenuti-section">
+    <hr class="divider">
+    <h2 class="section-title">Contenuti</h2>
+
+    <p class="contenuti-text">
+      Piazza del Duomo di <a href="#">Catania</a> è la principale <a href="#">piazza</a> della città. In essa confluiscono tre strade, collocate lungo il <a href="#">via Etneo</a>, la storica asse cittadina, la <a href="#">via Garibaldi</a>, e <a href="#" style="color:var(--red)">un'altra strada</a> che la attraversa da est ad ovest. Sul lato orientale della piazza sorge il <a href="#">Duomo</a>, dedicato alla <a href="#">patrona della città</a> festeggiata il 5 febbraio.
+    </p>
+
+    <hr class="text-block-divider">
+
+    <p class="contenuti-text">
+      Sul lato nord si trova il <a href="#">palazzo degli Elefanti</a>, ovvero, il Municipio. Dall'altro lato della piazza sono collocate la <a href="#">fontana dell'Amenano</a>, molto famosa per gli abitanti, dentro la quale vengono gettate delle monete (come la <a href="#">fontana di Roma</a>), e accanto, il <a href="#">palazzo dei Chierici</a> che è collegato al Duomo da un passaggio che corre sulla porta Uzeda. Alle terrazze del <a href="#">palazzo del Seminario dei Chierici</a> e di porta Uzeda si può accedere dal <a href="#">Museo diocesano di Catania</a> che ha sede nel palazzo del Seminario dei Chierici attiguo alla Cattedrale.
+    </p>
+
+    <hr class="text-block-divider">
+
+    <p class="contenuti-text">
+      Al centro della piazza si trova quello che è il <a href="#">simbolo di Catania</a>, ovvero "u Liotru", una statua in pietra lavica raffigurante un elefante, sormontata da un obelisco, posta al centro di una fontana in marmo più volte rimaneggiata. Le <a href="#">terme Achilliane</a> sono delle strutture termali sotterranee datate al IV-V secolo e situate circa 4/5 metri sotto piazza del Duomo. Si accede alle terme accedendo al Museo diocesano di Catania: un corridoio con volta a botte ricavato nell'intercapedine tra le strutture romane e le fondamenta della cattedrale (il cui accesso è costituito da una breve gradinata di epoche diverse posta a sinistra della facciata) consente di fare un viaggio nelle viscere della città, dove scorre il fiume Amenano le cui acque risalgono in superficie nella vicino fontana dell'Amenano nella piazza antistante.
+    </p>
+
+    <hr class="text-block-divider">
+
+    <p class="contenuti-text">
+      L'epoca di fondazione dell'edificio termale è ancora discussa, ma si ritiene probabile che esistesse già nel IV secolo. L'esistenza dell'edificio in epoca costantiniana è ipotizzata in base al reimpiego all'interno della cattedrale di un gruppo di capitelli del periodo, che potrebbero provenire da questo edificio. Sepolti dai terremoti del 4 febbraio 1169 e dell'11 gennaio 1693, i resti – già noti in antico – furono dapprima liberati dal principe di Biscari. Nel 1854, durante la realizzazione di una galleria che passa sotto al seminario dei Chierici (oggi sede della parrocchia) si trovarono dei ruderi che pure furono attribuiti allo stesso edificio, pertinenti forse ad un caldarium, in quanto vi erano presenti tracce di un pavimento ad ipocausto. La struttura doveva estendersi quindi fino alla via Garibaldi, dove si trovarono altri avanzi.
+    </p>
+
+    <button class="more-btn">More</button>
+  </div>
+
+  <footer>
+    <span class="footer-logo">Footer</span>
+    <div class="footer-links">
+      <a href="#">Info</a>
+      <a href="#">Azienda</a>
+      <a href="#">Contatti</a>
+    </div>
+  </footer>
+
+</div><!-- /page-catania -->
+<script>
+  function showCatania() {
+    document.getElementById('page-main').style.display = 'none';
+    const pg = document.getElementById('page-catania');
+    pg.style.display = 'block';
+    // re-trigger animation
+    pg.style.animation = 'none';
+    pg.offsetHeight; // reflow
+    pg.style.animation = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showMain() {
+    document.getElementById('page-catania').style.display = 'none';
+    const pg = document.getElementById('page-main');
+    pg.style.display = 'block';
+    pg.style.animation = 'none';
+    pg.offsetHeight;
+    pg.style.animation = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
